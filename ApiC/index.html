@@ -1,0 +1,567 @@
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Igreso de solicitud de Créditos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Estilos base con fallbacks sólidos por si falla la red */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+    }
+    /* Respaldo de alta seguridad para garantizar contraste en el Header */
+    header {
+      background-color: #0f172a !important; /* Slate 900 real */
+    }
+    /* Estilos para inputs para evitar bordes invisibles */
+    input, select, textarea {
+      border: 1px solid #cbd5e1 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #0f172a !important;
+      outline: none;
+    }
+    /* Animación de entrada para modales */
+    .modal-active {
+      transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+    }
+    /* Ocultar scrollbars manteniendo scroll funcional */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-12">
+
+  <header class="text-white shadow-lg sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+        </svg>
+        <div class="flex items-center gap-3">
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-white">COOPERATIVA UMG</h1>
+            <p class="text-xs text-slate-300">Panel de Control de solicitudes</p>
+          </div>
+          <img src="https://umg.edu.gt/img/Umg.png" alt="Logo UMG" class="w-9 h-9 object-contain opacity-95" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-800/80 px-3.5 py-1.5 rounded-full text-xs text-emerald-400 font-medium border border-slate-700">
+        <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
+        <span id="ip-indicator" class="text-emerald-300">Conectando...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <div class="lg:col-span-5">
+        <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden sticky top-24">
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+            <h2 class="text-lg font-semibold text-slate-700">Registrar Nueva Solicitud</h2>
+            <p class="text-xs text-slate-500 mt-1">Introduzca los datos para el expediente y análisis de riesgo.</p>
+          </div>
+          
+          <form id="form-crear" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Nombre Completo del Cliente</label>
+              <input type="text" id="cliente" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm transition bg-white" placeholder="Ej. Ana María Gómez" required />
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Número de Teléfono</label>
+                <input type="tel" id="telefono" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm transition bg-white" placeholder="Ej. 5419-6598" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Estado de Solicitud</label>
+                <select id="estado" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white transition cursor-pointer" required>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Aprobado">Aprobado</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Monto (Q)</label>
+                <input type="number" step="0.01" id="monto" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm transition bg-white" placeholder="0.00" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Tasa Anual (%)</label>
+                <input type="number" step="0.1" id="tasa" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm transition bg-white" placeholder="%" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Plazo (Meses)</label>
+                <input type="number" id="plazo" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm transition bg-white" placeholder="Meses" required />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Observaciones / Garantías</label>
+              <textarea id="comentario" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm h-28 resize-none transition bg-white" placeholder="Detalles de solvencia, fiadores, garantías, comentarios analista..." required></textarea>
+            </div>
+
+            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition shadow-md flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              Ingresar Solicitud
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden">
+          
+          <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-700">Cartera Activa</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Listado general de créditos ingresados.</p>
+            </div>
+            <button id="btn-listar" class="bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs px-3.5 py-2 rounded-lg border border-slate-300 transition shadow-sm flex items-center justify-center gap-2">
+              🔄 Actualizar Cartera
+            </button>
+          </div>
+
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 uppercase text-xs font-bold tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-4">No. Préstamo</th>
+                  <th class="py-3 px-4">Cliente</th>
+                  <th class="py-3 px-4">Monto Financiado</th>
+                  <th class="py-3 px-4 text-center">Estado</th>
+                  <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-creditos" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+
+          <div id="mobile-cards-container" class="block md:hidden p-4 space-y-3"></div>
+
+          <div id="empty-state" class="hidden py-16 px-4 flex flex-col items-center justify-center text-center">
+            <svg class="w-16 h-16 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+            <h3 class="text-sm font-semibold text-slate-600">No hay créditos registrados</h3>
+            <p class="text-xs text-slate-400 max-w-xs mt-1">Comience ingresando una solicitud en el formulario de la izquierda.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="modal-ver" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 max-w-lg w-full overflow-hidden transform scale-95 transition-all duration-300">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          Ficha de Crédito <span id="ver-num-prestamo" class="text-emerald-400 font-bold"></span>
+        </h3>
+        <button onclick="cerrarModal('modal-ver')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Cliente titular</p>
+            <p id="ver-cliente" class="text-sm font-semibold text-slate-700"></p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Teléfono / Celular</p>
+            <p id="ver-telefono" class="text-sm font-semibold text-slate-700"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Monto</p>
+            <p id="ver-monto" class="text-sm font-bold text-slate-900"></p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tasa Interés</p>
+            <p id="ver-tasa" class="text-sm font-semibold text-slate-700"></p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Plazo Técnico</p>
+            <p id="ver-plazo" class="text-sm font-semibold text-slate-700"></p>
+          </div>
+        </div>
+        <div class="border-b border-slate-100 pb-4">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Estado de Solicitud</p>
+          <span id="ver-estado" class="px-2.5 py-1 rounded-full text-xs font-semibold inline-block"></span>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Observaciones y Garantías</p>
+          <p id="ver-comentario" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200 leading-relaxed max-h-32 overflow-y-auto no-scrollbar"></p>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-6 py-3.5 flex justify-end">
+        <button onclick="cerrarModal('modal-ver')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Cerrar Detalle</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-editar" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 max-w-lg w-full overflow-hidden transform scale-95 transition-all duration-300">
+      <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-bold flex items-center gap-2 text-white">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Modificar Ficha <span id="edit-num-prestamo" class="text-emerald-400 font-bold"></span>
+        </h3>
+        <button onclick="cerrarModal('modal-editar')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+      </div>
+      <form id="form-editar" class="p-6 space-y-4">
+        <input type="hidden" id="edit-id" />
+        
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Nombre Completo del Cliente</label>
+          <input type="text" id="edit-cliente" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white text-slate-800" required />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Número de Teléfono</label>
+            <input type="tel" id="edit-telefono" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white text-slate-800" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Estado de Solicitud</label>
+            <select id="edit-estado" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white cursor-pointer text-slate-800" required>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Aprobado">Aprobado</option>
+              <option value="Cancelado">Cancelado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Monto (Q)</label>
+            <input type="number" step="0.01" id="edit-monto" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white text-slate-800" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Tasa (%)</label>
+            <input type="number" step="0.1" id="edit-tasa" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white text-slate-800" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Plazo (meses)</label>
+            <input type="number" id="edit-plazo" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm bg-white text-slate-800" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Garantías / Observaciones</label>
+          <textarea id="edit-comentario" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none text-sm h-24 resize-none bg-white text-slate-800" required></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+          <button type="button" onclick="cerrarModal('modal-editar')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition">Cancelar</button>
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-md">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-eliminar" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl border border-slate-300 max-w-sm w-full overflow-hidden transform scale-95 transition-all duration-300">
+      <div class="p-6 text-center">
+        <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">¿Desea eliminar este registro?</h3>
+        <p class="text-xs text-slate-500 mt-2">Se borrará permanentemente la solicitud <strong id="eliminar-credito-id" class="text-slate-850 font-semibold"></strong> de la base de datos.</p>
+      </div>
+      <div class="bg-slate-50 px-6 py-4 flex gap-3 justify-center">
+        <button onclick="cerrarModal('modal-eliminar')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition w-full">Cancelar</button>
+        <button id="confirm-btn-eliminar" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition w-full">Eliminar Registro</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 space-y-2 z-50 pointer-events-none"></div>
+
+  <script>
+    // DETECCIÓN DINÁMICA DE LA IP DEL SERVIDOR (Evita errores de conexión en el celular)
+    const API = window.location.origin === 'null' || window.location.protocol === 'file:' 
+      ? 'http://localhost:8080' 
+      : window.location.origin;
+
+    // Actualiza el indicador visual de conexión
+    document.getElementById('ip-indicator').textContent = `Servidor: ${window.location.host || 'Localhost'}`;
+
+    // Formateador de moneda en Quetzales de Guatemala (GTQ)
+    const formatearMoneda = (valor) => {
+      return new Intl.NumberFormat('es-GT', {
+        style: 'currency',
+        currency: 'GTQ',
+        minimumFractionDigits: 2
+      }).format(valor);
+    };
+
+    // Funciones para manejo de Modales
+    function abrirModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      setTimeout(() => {
+        el.children[0].classList.remove('scale-95');
+        el.children[0].classList.add('scale-100');
+      }, 50);
+    }
+
+    function cerrarModal(id) {
+      const el = document.getElementById(id);
+      el.children[0].classList.remove('scale-100');
+      el.children[0].classList.add('scale-95');
+      setTimeout(() => {
+        el.classList.add('hidden');
+      }, 150);
+    }
+
+    // Alertas dinámicas flotantes (Toasts)
+    function lanzarNotificacion(titulo, mensaje, esError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-xl shadow-lg border text-sm w-80 bg-white pointer-events-auto transition-all duration-300 transform translate-y-10 opacity-0 flex flex-col ${esError ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-emerald-500'}`;
+      toast.innerHTML = `<h4 class="font-bold text-slate-800">${titulo}</h4><p class="text-xs text-slate-400 mt-1">${mensaje}</p>`;
+      
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.remove('translate-y-10', 'opacity-0');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 3500);
+      }, 4000);
+    }
+
+    // Retorna etiqueta de badge estilizada según estado del crédito
+    const obtenerBadgeEstado = (estado) => {
+      const est = (estado || "").toLowerCase();
+      if (est === 'aprobado') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 shadow-sm">Aprobado</span>';
+      }
+      if (est === 'cancelado') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200 shadow-sm">Cancelado</span>';
+      }
+      return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 border border-yellow-200 shadow-sm">Pendiente</span>';
+    };
+
+    // ==================== OPERACIONES DEL BACKEND C++ ====================
+
+    // POST: Registrar nuevo crédito
+    document.getElementById('form-crear').addEventListener('submit', async e => {
+      e.preventDefault();
+      
+      const data = {
+        cliente: document.getElementById('cliente').value,
+        telefono: document.getElementById('telefono').value,
+        monto_solicitado: parseFloat(document.getElementById('monto').value),
+        tasa_interes: parseFloat(document.getElementById('tasa').value),
+        plazo_meses: parseInt(document.getElementById('plazo').value),
+        estado: document.getElementById('estado').value,
+        comentario: document.getElementById('comentario').value
+      };
+
+      try {
+        const resp = await fetch(`${API}/producto`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (resp.ok) {
+          lanzarNotificacion('Expediente Guardado', 'El crédito se ha registrado exitosamente en la base de datos.');
+          document.getElementById('form-crear').reset();
+          listarCreditos();
+        } else {
+          lanzarNotificacion('Fallo de Registro', 'No se pudo registrar la solicitud.', true);
+        }
+      } catch (err) {
+        lanzarNotificacion('Error de Conexión', 'No se detecta respuesta del programa C++. Inicie el servidor e intente de nuevo.', true);
+      }
+    });
+
+    // Actualizar manualmente
+    document.getElementById('btn-listar').addEventListener('click', () => {
+      listarCreditos();
+      lanzarNotificacion('Sincronizando', 'Se ha actualizado la lista con los datos del servidor.');
+    });
+
+    // GET: Recuperar y pintar todos los créditos
+    async function listarCreditos() {
+      try {
+        const resp = await fetch(`${API}/productos`);
+        const lista = await resp.json();
+        const tbody = document.getElementById('tbody-creditos');
+        const cardsContainer = document.getElementById('mobile-cards-container');
+        const emptyState = document.getElementById('empty-state');
+
+        tbody.innerHTML = '';
+        cardsContainer.innerHTML = '';
+
+        if (!lista || lista.length === 0) {
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        lista.forEach(c => {
+          // 1. Inyección de fila para versión de escritorio
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition border-b border-slate-200 text-sm';
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-bold text-slate-500">#CRT-${c.id}</td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${c.cliente}</td>
+            <td class="py-3 px-4 font-bold text-slate-950">${formatearMoneda(c.monto_solicitado)}</td>
+            <td class="py-3 px-4 text-center">${obtenerBadgeEstado(c.estado)}</td>
+            <td class="py-3 px-4 text-right space-x-1">
+              <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm" onclick="ver(${c.id})">Detalles</button>
+              <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm" onclick="editar(${c.id})">Modificar</button>
+              <button class="bg-red-50 hover:bg-red-100 text-red-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm" onclick="eliminar(${c.id})">Eliminar</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+
+          // 2. Inyección de tarjeta táctil para celulares (Optimización responsiva)
+          const card = document.createElement('div');
+          card.className = 'bg-white p-4 rounded-xl border border-slate-300 shadow-md space-y-3';
+          card.innerHTML = `
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold text-slate-500">#CRT-${c.id}</span>
+                <h4 class="font-bold text-slate-800 text-sm mt-0.5">${c.cliente}</h4>
+              </div>
+              ${obtenerBadgeEstado(c.estado)}
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex justify-between text-xs">
+              <div>
+                <span class="text-slate-400 block text-[9px] uppercase font-bold">Monto Financiado</span>
+                <strong class="text-slate-850">${formatearMoneda(c.monto_solicitado)}</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[9px] uppercase font-bold">Plazo/Tasa</span>
+                <span class="text-slate-700 font-semibold">${c.plazo_meses}m / ${c.tasa_interes}%</span>
+              </div>
+            </div>
+            <div class="flex gap-2 justify-end pt-1">
+              <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg flex-1 border border-slate-300 shadow-sm" onclick="ver(${c.id})">Detalles</button>
+              <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex-1 shadow-sm" onclick="editar(${c.id})">Modificar</button>
+              <button class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg flex-1 border border-red-200 shadow-sm" onclick="eliminar(${c.id})">Eliminar</button>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+      } catch (e) {
+        lanzarNotificacion('Error de Red', 'Fallo al descargar cartera del servidor local.', true);
+      }
+    }
+
+    // GET (Por ID): Ver detalles del crédito
+    window.ver = async id => {
+      try {
+        const resp = await fetch(`${API}/producto/${id}`);
+        if (resp.ok) {
+          const c = await resp.json();
+          
+          document.getElementById('ver-num-prestamo').textContent = `#CRT-${c.id}`;
+          document.getElementById('ver-cliente').textContent = c.cliente;
+          document.getElementById('ver-telefono').textContent = c.telefono || 'No registrado';
+          document.getElementById('ver-monto').textContent = formatearMoneda(c.monto_solicitado);
+          document.getElementById('ver-tasa').textContent = `${c.tasa_interes}% anual`;
+          document.getElementById('ver-plazo').textContent = `${c.plazo_meses} meses`;
+          document.getElementById('ver-estado').innerHTML = obtenerBadgeEstado(c.estado);
+          document.getElementById('ver-comentario').textContent = c.comentario || 'Sin comentarios o anotaciones registradas en sistema.';
+          
+          abrirModal('modal-ver');
+        }
+      } catch (e) {
+        lanzarNotificacion('Error', 'No se ha podido acceder a los detalles.', true);
+      }
+    };
+
+    // GET: Descargar datos y rellenar formulario del modal de edición
+    window.editar = async id => {
+      try {
+        const resp = await fetch(`${API}/producto/${id}`);
+        if (!resp.ok) return;
+        const c = await resp.json();
+
+        document.getElementById('edit-id').value = c.id;
+        document.getElementById('edit-num-prestamo').textContent = `#CRT-${c.id}`;
+        document.getElementById('edit-cliente').value = c.cliente;
+        document.getElementById('edit-telefono').value = c.telefono || '';
+        document.getElementById('edit-monto').value = c.monto_solicitado;
+        document.getElementById('edit-tasa').value = c.tasa_interes;
+        document.getElementById('edit-plazo').value = c.plazo_meses;
+        document.getElementById('edit-estado').value = c.estado;
+        document.getElementById('edit-comentario').value = c.comentario || '';
+
+        abrirModal('modal-editar');
+      } catch (e) {
+        lanzarNotificacion('Error', 'No se pudieron descargar los datos de edición.', true);
+      }
+    };
+
+    // PUT: Guardar cambios efectuados en la solicitud editada
+    document.getElementById('form-editar').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const data = {
+        cliente: document.getElementById('edit-cliente').value,
+        telefono: document.getElementById('edit-telefono').value,
+        monto_solicitado: parseFloat(document.getElementById('edit-monto').value),
+        tasa_interes: parseFloat(document.getElementById('edit-tasa').value),
+        plazo_meses: parseInt(document.getElementById('edit-plazo').value),
+        estado: document.getElementById('edit-estado').value,
+        comentario: document.getElementById('edit-comentario').value
+      };
+
+      try {
+        const resp = await fetch(`${API}/producto/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (resp.ok) {
+          cerrarModal('modal-editar');
+          lanzarNotificacion('Cambios Guardados', 'El expediente del crédito se ha actualizado y guardado correctamente.');
+          listarCreditos();
+        } else {
+          lanzarNotificacion('Error', 'No se pudieron guardar los cambios.', true);
+        }
+      } catch (e) {
+        lanzarNotificacion('Error', 'Fallo de conexión con el servidor.', true);
+      }
+    });
+
+    // ELIMINAR: Abrir diálogo y preparar confirmación por ID
+    window.eliminar = id => {
+      document.getElementById('eliminar-credito-id').textContent = `#CRT-${id}`;
+      abrirModal('modal-eliminar');
+      
+      const confirmBtn = document.getElementById('confirm-btn-eliminar');
+      confirmBtn.onclick = async () => {
+        try {
+          const resp = await fetch(`${API}/producto/${id}`, { method: 'DELETE' });
+          if (resp.ok) {
+            cerrarModal('modal-eliminar');
+            lanzarNotificacion('Registro Eliminado', 'La solicitud ha sido borrada permanentemente.', true);
+            listarCreditos();
+          }
+        } catch (e) {
+          lanzarNotificacion('Error', 'No se pudo eliminar el registro.', true);
+        }
+      };
+    };
+
+    // Carga inicial automatizada de los datos
+    listarCreditos();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ApiC/ApiC.vcxproj" Id="ad9cd9ab-1d8c-4210-8a77-42230d139e71" />
+</Solution>

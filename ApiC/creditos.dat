@@ -1,0 +1,22 @@
+[
+    {
+        "id": 6,
+        "cliente": "wiliam",
+        "telefono": "54196598",
+        "monto_solicitado": 10.0,
+        "tasa_interes": 24.0,
+        "plazo_meses": 2,
+        "estado": "Pendiente",
+        "comentario": "saber"
+    },
+    {
+        "id": 7,
+        "cliente": "Ivan",
+        "telefono": "558650",
+        "monto_solicitado": 500000.0,
+        "tasa_interes": 6.0,
+        "plazo_meses": 12,
+        "estado": "Aprobado",
+        "comentario": "Listo aprobado"
+    }
+]
