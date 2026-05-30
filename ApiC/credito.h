@@ -10,12 +10,12 @@ using json = nlohmann::ordered_json;
 struct Credito {
     int id;
     string cliente;
-    string telefono;     // <--- Nuevo campo para contacto
+    string telefono;    
     double monto_solicitado;
     double tasa_interes;
     int plazo_meses;
     string estado;
-    string comentario;   // <--- Nuevo campo para observaciones amplias
+    string comentario;
 
     // De Objeto C++ a JSON
     friend void to_json(json& j, const Credito& c) {
