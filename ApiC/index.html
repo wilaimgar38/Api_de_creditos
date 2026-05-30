@@ -6,16 +6,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Estilos base con fallbacks sólidos por si falla la red */
+    
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
     }
-    /* Respaldo de alta seguridad para garantizar contraste en el Header */
+    
     header {
-      background-color: #0f172a !important; /* Slate 900 real */
+      background-color: #0f172a !important;
     }
-    /* Estilos para inputs para evitar bordes invisibles */
+    
     input, select, textarea {
       border: 1px solid #cbd5e1 !important;
     }
@@ -285,7 +285,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 space-y-2 z-50 pointer-events-none"></div>
 
   <script>
-    // DETECCIÓN DINÁMICA DE LA IP DEL SERVIDOR (Evita errores de conexión en el celular)
+    // IP DEL SERVIDOR (Evita errores de conexión en el celular)
     const API = window.location.origin === 'null' || window.location.protocol === 'file:' 
       ? 'http://localhost:8080' 
       : window.location.origin;
@@ -302,7 +302,7 @@
       }).format(valor);
     };
 
-    // Funciones para manejo de Modales
+    // Funciones para manejo de Modales(notificaciones)
     function abrirModal(id) {
       const el = document.getElementById(id);
       el.classList.remove('hidden');
@@ -351,7 +351,7 @@
       return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 border border-yellow-200 shadow-sm">Pendiente</span>';
     };
 
-    // ==================== OPERACIONES DEL BACKEND C++ ====================
+    // OPERACIONES DEL BACKEND C++
 
     // POST: Registrar nuevo crédito
     document.getElementById('form-crear').addEventListener('submit', async e => {
@@ -411,7 +411,7 @@
         emptyState.classList.add('hidden');
 
         lista.forEach(c => {
-          // 1. Inyección de fila para versión de escritorio
+          // Inyección de fila para versión de escritorio
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-slate-50 transition border-b border-slate-200 text-sm';
           tr.innerHTML = `
@@ -427,7 +427,7 @@
           `;
           tbody.appendChild(tr);
 
-          // 2. Inyección de tarjeta táctil para celulares (Optimización responsiva)
+          // Inyección de tarjeta táctil para celulares (Optimización responsiva)
           const card = document.createElement('div');
           card.className = 'bg-white p-4 rounded-xl border border-slate-300 shadow-md space-y-3';
           card.innerHTML = `
